@@ -89,11 +89,17 @@ class HttpClient
                 ];
             }
 
-            return [
+            $result = [
                 'success' => false,
                 'error' => $body['message'] ?? $body ?? 'Unknown error',
                 'status' => $statusCode,
             ];
+            // Pass the API error body's details through (e.g. details.code, details.retryAfterSeconds)
+            if (is_array($body) && array_key_exists('details', $body)) {
+                $result['details'] = $body['details'];
+            }
+
+            return $result;
         } catch (GuzzleException $e) {
             return [
                 'success' => false,

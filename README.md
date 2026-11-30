@@ -121,6 +121,8 @@ All methods return a standardized response array:
 ]
 ```
 
+Non-2xx responses carry a `details` key when the API returns one. Connector tokens get 429 `CONNECTOR_CAP_EXCEEDED` (`$response['details']['code']`, with `cap`, `limit` and `retryAfterSeconds`) or 503 `CONNECTOR_CAP_UNAVAILABLE` (with `retryAfterSeconds`). Wait `details.retryAfterSeconds` before retrying.
+
 ## License
 
 ISC - Signal House LLC
