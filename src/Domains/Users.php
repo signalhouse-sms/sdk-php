@@ -26,11 +26,36 @@ class Users
 
                 /**
                  * Get a list of users with optional filters (admin)
+                 *
+                 * @param array $params Filter parameters (email, userType, page, limit, search, sortBy, sortOrder,
+                 *                      groupIds, subgroupIds, status). groupIds keeps users whose active group is one
+                 *                      of these group IDs, subgroupIds keeps users whose active group is the parent
+                 *                      group of one of these subgroup IDs, status keeps users with one of these
+                 *                      statuses (active, inactive); each is a string or an array of strings. They
+                 *                      cannot be combined with email; the API rejects that with a 400.
+                 * @param array $options Additional request options
+                 * @return array The response from the server
                  */
                 public function getUsers(array $params = [], array $options = []): array
                 {
                     $queryString = $this->client->getQueryString($params);
                     return $this->client->request("/user{$queryString}", array_merge([
+                        'method' => 'GET',
+                    ], $options));
+                }
+
+                /**
+                 * Get the group and subgroup options for the admin users list filters, bounded and searchable
+                 *
+                 * @param array $params Filter parameters: search (3 to 100 characters matched against group and
+                 *                      subgroup IDs and names), limit (maximum options of each kind, 1 to 100, default 25)
+                 * @param array $options Additional request options
+                 * @return array The response from the server (groups and subgroups)
+                 */
+                public function getUserFilterOptions(array $params = [], array $options = []): array
+                {
+                    $queryString = $this->client->getQueryString($params);
+                    return $this->client->request("/user/filter-options{$queryString}", array_merge([
                         'method' => 'GET',
                     ], $options));
                 }
@@ -53,7 +78,11 @@ class Users
     /**
      * Get a list of users with optional filters
      *
-     * @param array $params Filter parameters (id, groupId, userType)
+     * @param array $params Filter parameters (id, groupId, userType, groupIds, subgroupIds, status). groupIds,
+     *                      subgroupIds and status are staff-only, apply without id or groupId (else a 400), and take a string or an
+     *                      array of strings: groupIds keeps users whose active group is one of these group IDs,
+     *                      subgroupIds keeps users whose active group is the parent group of one of these subgroup
+     *                      IDs, status keeps users with one of these statuses (active, inactive).
      * @param array $options Additional request options
      * @return array The response from the server
      */

@@ -2,7 +2,7 @@
 
 Official PHP SDK for the SignalHouse platform.
 
-Full API reference and guides: https://app2.signalhouse.io/docs
+Full API reference and guides: https://docs.signalhouse.io
 
 ## Requirements
 

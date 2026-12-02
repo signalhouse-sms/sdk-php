@@ -240,6 +240,10 @@ check(count($client->calls) === $before, 'list without a required field sends no
 
 $allMessages->getMessages(['groupId' => 'G1', 'startDate' => '2026-11-01', 'endDate' => '2026-11-02', 'bulkId' => 'B1', 'isTest' => false]);
 check(end($client->calls)[0] === '/message?groupId=G1&startDate=2026-11-01&endDate=2026-11-02&bulkId=B1&isTest=false', 'getMessages forwards the RCS filters');
+$allMessages->getMessages(['groupId' => 'G1', 'includeTotal' => true]);
+check(end($client->calls)[0] === '/message?groupId=G1&includeTotal=true', 'getMessages serializes includeTotal');
+$allMessages->getDncRecords(['groupId' => 'G1', 'includeTotal' => true]);
+check(end($client->calls)[0] === '/message/dnc?groupId=G1&includeTotal=true', 'getDncRecords serializes includeTotal');
 
 $allMessages->getMessageInteractions('m1');
 check(end($client->calls)[0] === '/message/m1/interactions' && end($client->calls)[1]['method'] === 'GET', 'getMessageInteractions addresses the message');

@@ -50,8 +50,9 @@ class Auth
      * @param string $password The user's password
      * @param array $options Additional request options
      * @param string|null $deviceToken A trusted-device token from an earlier verifyTwoFactorChallenge; skips 2FA while valid
-     * @return array The response from the server: ['token' => ...], or ['mfaRequired' => true, 'challengeId' => ...] when 2FA is on,
-     *   or ['token' => ..., 'twoFactorSetupRequired' => true] (a setup-only session) when the user's group requires 2FA and they haven't turned it on
+     * @return array The response from the server: ['token' => ..., 'role' => ...] (role is the signed-in user's role, for feature-gating),
+     *   or ['mfaRequired' => true, 'challengeId' => ...] when 2FA is on,
+     *   or ['token' => ..., 'role' => ..., 'twoFactorSetupRequired' => true] (a setup-only session) when the user's group requires 2FA and they haven't turned it on
      */
     public function login(string $email, string $password, array $options = [], ?string $deviceToken = null): array
     {

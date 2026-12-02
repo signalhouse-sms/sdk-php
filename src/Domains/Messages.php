@@ -84,6 +84,9 @@ class Messages
      *     (NOT_CAPABLE, CARRIER_NOT_LAUNCHED, TTL_EXPIRED, RCS_ERROR, PROVIDER_ERROR or SMS_ONLY),
      *     billingClass? (RICH or RICH_MEDIA), deliveredChannel? (rcs, sms or mms) and isTest? (true for test
      *     messages only, false to leave them out).
+     *     includeTotal (boolean) when true makes the response { data, total, page, limit, totalPages,
+     *     totalExact, partial, countError } instead of the array. total is the number of messages the filters match, counted on the analytics mirror, which can trail the list by seconds, so totalExact is false, except with id, where it is true (total 1, or 0 when no message matches); it is null with countError "FILTER_NOT_COUNTABLE" when senderPhoneNumber or
+     *     recipientPhoneNumber is set, or "COUNT_UNAVAILABLE" when the count could not run, and partial is true when startDate is before 2026-01-12, the first day the count covers.
      * @param array $options Additional request options
      * @return array The response from the server. Inbound messages also carry sentimentScore
      *     (-100..100, null when unscored), sentimentLabel ("positive", "neutral" or "negative",
@@ -388,6 +391,9 @@ class Messages
      *     regionScopes is an array of OR-ed branches ['region', 'channels', 'brandId'?, 'campaignId'?,
      *     'phoneNumber'?] (channels: tenDLC, virtualLongCode, tollFree, shortCode, p2p), JSON-encoded for
      *     the query; a string is sent as-is and [] matches nothing.
+     *     includeTotal (boolean) when true makes the response { data, total, page, limit, totalPages,
+     *     totalExact, partial, countError } instead of the array. total is the number of records (counted in a separate read, so totalExact is false; keep paging while a page is full)
+     *     the filters match, or null with countError "COUNT_UNAVAILABLE" when the count could not run.
      * @param array $options Additional request options
      * @return array The response from the server with paginated DNC records. Each record carries
      *     senderPhoneNumber — the first business number that received the opt-out (set once, never

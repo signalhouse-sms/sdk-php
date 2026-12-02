@@ -421,17 +421,33 @@ class Numbers
     }
 
     /**
-     * Assign phone numbers to a campaign. Numbers that are not found, already RELEASED, already assigned
-     * to a different campaign, on a mismatched DCA, or (for a 10DLC campaign without a number pool) beyond
-     * the remaining 49-number-per-campaign limit are not queued - each is reported back individually in
-     * skipped instead of failing the whole request. A Toll-Free campaign whose brand reports
-     * tollFree.maxNumbersPerCampaign as 1 holds one number: a request that would give it a second is
-     * refused with a 400 and nothing is queued.
+     * Assign phone numbers to a campaign. Numbers that are not found, already RELEASED, already assigned to
+     * a different campaign, on a mismatched DCA, on an Infobip Toll-Free campaign that is not yet ACTIVE,
+     * or (for a 10DLC campaign without a number pool) beyond the remaining 49-number-per-campaign limit are
+     * not queued - each is reported back individually in skipped instead of failing the whole request. A
+     * Toll-Free campaign whose brand reports tollFree.maxNumbersPerCampaign as 1 holds one number: a
+     * request that would give it a second resolves ['success' => false] with a 400 and no 'details'.
+     * Numbers on an Infobip Toll-Free campaign that is not yet ACTIVE (PENDING_DELETE and EXPIRED campaigns
+     * instead resolve ['success' => false] for the whole request, with a 400 and no 'details') are skipped
+     * individually: every number not already skipped for another reason is reported in skipped, and one
+     * NUMBER_ASSIGNMENT_FAILED event lists them with the reason "campaign {campaignId} is an Infobip
+     * Toll-Free campaign that is not yet ACTIVE (status: {status})". The check runs again when a queued
+     * number actually executes: if the campaign has stopped being ACTIVE by then, the still-eligible
+     * queued numbers are not assigned, and one NUMBER_ASSIGNMENT_FAILED event lists them with the reason
+     * "campaign is an Infobip Toll-Free campaign that is not yet ACTIVE (status: {status})".
+     * If every provided number ends up skipped for one of the per-number reasons above, or none fit the
+     * campaign's remaining 49-number capacity, the response resolves ['success' => false] with a 400
+     * instead of a 202 with an empty queued array, so a caller can't mistake an all-skipped request for
+     * success - in both of these cases only, ['details'] carries the same ['queued' => [], 'skipped' => ...]
+     * breakdown a partial success would have returned. Other failures - none of the submitted numbers
+     * exist in the account, the campaign is not found, or the campaign is in a terminal state
+     * (PENDING_DELETE/EXPIRED) - also resolve ['success' => false] with a 400 or 404, but carry no
+     * 'details', since no per-number evaluation ran.
      *
      * @param string $campaignId The campaign ID
      * @param array $phoneNumbers The phone numbers to assign
      * @param array $options Additional request options
-     * @return array The response from the server, resolving to ['Message' => string, 'queued' => array, 'skipped' => array]
+     * @return array The response from the server, resolving to ['success' => true, 'data' => ['Message' => string, 'queued' => array, 'skipped' => array]] when at least one number queues. Any rejection, including an all-skipped request, resolves ['success' => false, 'error' => ..., 'status' => ..., 'details' => ...] instead - callers must check 'success' rather than relying on an exception, since only a missing $campaignId/$phoneNumbers throws.
      */
     public function assignPhoneNumberToCampaign(string $campaignId, array $phoneNumbers, array $options = []): array
     {

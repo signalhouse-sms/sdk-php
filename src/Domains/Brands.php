@@ -73,6 +73,10 @@ class Brands
     /**
      * Create a new brand
      *
+     * $brandData may carry an optional complianceScanId (at most 64 characters): the website
+     * compliance scan run before submitting. It is stored for Signal House registration analytics and
+     * never sent to a registrar or carrier.
+     *
      * @param array $brandData The brand data (see JS SDK CreateBrandData for fields)
      * @param array $options Additional request options
      * @return array The response from the server
@@ -112,6 +116,10 @@ class Brands
      * with the corrections. Its business details (companyName, street, city, state, postalCode, country,
      * firstName, lastName, tollFree's businessRegistrationType, taxId, countryCode and taxIdIssuingCountry,
      * and the five above) can't be changed after it is submitted.
+     *
+     * $brandData may carry an optional complianceScanId (at most 64 characters): the website
+     * compliance scan run before submitting. It is stored for Signal House registration analytics and
+     * never sent to a registrar or carrier.
      *
      * @param array $brandData The toll-free brand data (see JS SDK CreateTollFreeBrandData for fields)
      * @param array $options Additional request options
@@ -155,6 +163,10 @@ class Brands
      * Create a local Short Code brand for manual Signal House review.
      * The route forces SHORT_CODE and returns a synchronous 201 PENDING_APPROVAL record with an
      * SCB-prefixed brandId.
+     *
+     * $brandData may carry an optional complianceScanId (at most 64 characters): the website
+     * compliance scan run before submitting. It is stored for Signal House registration analytics and
+     * never sent to a registrar or carrier.
      *
      * @param array $brandData Short Code payload with a shortCode sub-array.
      * @param array $options Additional request options

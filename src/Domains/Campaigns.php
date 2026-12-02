@@ -250,6 +250,10 @@ class Campaigns
     /**
      * Create a new campaign
      *
+     * $campaignData may carry an optional complianceScanId (at most 64 characters): the website
+     * compliance scan run before submitting. It is stored for Signal House registration analytics and
+     * never sent to a registrar or carrier.
+     *
      * @param array $campaignData The campaign data (see JS SDK CreateCampaignData for fields). Optional
      *                            'sampleMediaIds' (10DLC only): up to 5 mediaId strings from
      *                            uploadSampleMedia(), attached to the TCR campaign as sample MMS media
@@ -278,6 +282,10 @@ class Campaigns
      * nor the referenced Toll-Free landing page (tollFree.landingId) supplies one; termsAndConditionsLink likewise for
      * tollFree.requiresTermsAndConditions. Precedence: campaign, brand, landing page.
      *
+     * $campaignData may carry an optional complianceScanId (at most 64 characters): the website
+     * compliance scan run before submitting. It is stored for Signal House registration analytics and
+     * never sent to a registrar or carrier.
+     *
      * @param array $campaignData The toll-free campaign data (see JS SDK CreateTollFreeCampaignData for fields)
      * @param array $options Additional request options
      * @return array The response from the server
@@ -298,6 +306,10 @@ class Campaigns
      * `uploadOptInImage()` and pass the returned URL as `shortCode.screenshotUrl` (required; external URLs
      * are rejected). `shortCode.optInUrl` (required) is the public HTTPS link to the live opt-in experience. Request or
      * register the campaign's Short Code separately through `numbers->requestShortCodeAcquisition()` after creation.
+     *
+     * $campaignData may carry an optional complianceScanId (at most 64 characters): the website
+     * compliance scan run before submitting. It is stored for Signal House registration analytics and
+     * never sent to a registrar or carrier.
      *
      * @param array $campaignData The Short Code campaign data: brandId, privacyPolicyLink,
      *                            termsAndConditionsLink, optinMessage, optoutMessage, helpMessage,
