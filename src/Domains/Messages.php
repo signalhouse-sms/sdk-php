@@ -450,6 +450,11 @@ class Messages
      * is "OUT"; null on success or on failures with no assigned code) that is also included on the
      * FAILED status-callback payload.
      *
+     * Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose
+     * recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is recorded,
+     * sent or charged. Mixing test numbers with any other recipient is rejected with 400 and
+     * details.code MIXED_TEST_RECIPIENTS; send them separately.
+     *
      * @param string $senderPhoneNumber Digits-only 5-6 digit Short Code or 10+ digit long number, or a READY alphanumeric sender ID (e.g. "ACME"; UK recipients and SMS only). Every message from an alphanumeric sender gets "\nOpt out: sihou.io/o/{code}" appended by the server, counted in segments.
      * @param string|array $recipientPhoneNumbers 10+ digit recipients; Short Codes permit exactly one, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1)
      * @param string $messageBody The message body
@@ -604,6 +609,11 @@ class Messages
      * is "OUT"; null on success or on failures with no assigned code) that is also included on the
      * FAILED status-callback payload.
      *
+     * Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose
+     * recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is recorded,
+     * sent or charged. Mixing test numbers with any other recipient is rejected with 400 and
+     * details.code MIXED_TEST_RECIPIENTS; send them separately.
+     *
      * @param string $senderPhoneNumber Digits-only 5-6 digit Short Code or 10+ digit long number
      * @param array $recipientPhoneNumbers 10+ digit recipients; Short Codes permit exactly one, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1)
      * @param string $messageBody The message body
@@ -680,6 +690,11 @@ class Messages
      * record. Each FAILED message carries errorCode, a stable machine-readable cause (campaign opt-out
      * is "OUT"; null on success or on failures with no assigned code) that is also included on the
      * FAILED status-callback payload.
+     *
+     * Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose
+     * recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is recorded,
+     * sent or charged. Mixing test numbers with any other recipient is rejected with 400 and
+     * details.code MIXED_TEST_RECIPIENTS; send them separately.
      *
      * @param string $senderPhoneNumber 10+ digit long number; Short Codes do not support group messaging
      * @param array $recipientPhoneNumbers The recipient phone numbers

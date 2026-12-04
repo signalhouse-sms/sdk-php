@@ -557,6 +557,11 @@ MESSAGES  ($signalHouse->messages)
       string $messageBody, ?string $statusCallbackUrl,
       ?bool $enableShortlink, ?array $options)
     Send an SMS message.
+    Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a
+    request whose recipients are all test numbers returns { simulated: true,
+    webhooks } and no message is recorded, sent or charged. Mixing test numbers with
+    any other recipient is rejected with 400 and details.code
+    MIXED_TEST_RECIPIENTS; send them separately.
     Required: $senderPhoneNumber, $recipientPhoneNumbers, $messageBody
 
   sendMMS(string $senderPhoneNumber, array $recipientPhoneNumbers,
@@ -564,6 +569,11 @@ MESSAGES  ($signalHouse->messages)
       ?bool $enableShortlink, ?bool $enableCompression, ?array $images,
       ?array $options)
     Send an MMS message with media attachments.
+    Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a
+    request whose recipients are all test numbers returns { simulated: true,
+    webhooks } and no message is recorded, sent or charged. Mixing test numbers with
+    any other recipient is rejected with 400 and details.code
+    MIXED_TEST_RECIPIENTS; send them separately.
     Uses multipart/form-data automatically.
     Required: $senderPhoneNumber, $recipientPhoneNumbers, $messageBody
 
@@ -572,6 +582,11 @@ MESSAGES  ($signalHouse->messages)
       ?bool $enableShortlink, ?bool $enableCompression, ?array $images,
       ?array $options)
     Send a group MMS message.
+    Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a
+    request whose recipients are all test numbers returns { simulated: true,
+    webhooks } and no message is recorded, sent or charged. Mixing test numbers with
+    any other recipient is rejected with 400 and details.code
+    MIXED_TEST_RECIPIENTS; send them separately.
     Uses multipart/form-data automatically.
     Required: $senderPhoneNumber, $recipientPhoneNumbers, $messageBody
 
