@@ -15,6 +15,8 @@ use SignalHouse\SDK\Domains\Voice\Tokens;
 use SignalHouse\SDK\Domains\Voice\CallFlows;
 use SignalHouse\SDK\Domains\Voice\PushCredentials;
 use SignalHouse\SDK\Domains\Voice\PushDevices;
+// Aliased: this namespace already has the messaging API's Webhooks class.
+use SignalHouse\SDK\Domains\Voice\Webhooks as VoiceWebhooks;
 
 /**
  * Voice domain — wraps the Voice service (mounted under /voice).
@@ -32,6 +34,7 @@ use SignalHouse\SDK\Domains\Voice\PushDevices;
  *  - $sdk->voice->tokens                    — Mint ephemeral SIP credentials for the browser voice SDK
  *  - $sdk->voice->pushCredentials           — Mobile push: the Apple/Firebase credentials that wake your app for calls
  *  - $sdk->voice->pushDevices               — Mobile push: register a device (called by the app with its voice token)
+ *  - $sdk->voice->webhooks                  — Webhook endpoints for call, recording and conference events
  */
 class Voice
 {
@@ -47,6 +50,7 @@ class Voice
     public CallFlows $callFlows;
     public PushCredentials $pushCredentials;
     public PushDevices $pushDevices;
+    public VoiceWebhooks $webhooks;
 
     public function __construct(HttpClient $client, bool $enableAdmin)
     {
@@ -62,5 +66,6 @@ class Voice
         $this->callFlows = new CallFlows($client, $enableAdmin);
         $this->pushCredentials = new PushCredentials($client, $enableAdmin);
         $this->pushDevices = new PushDevices($client, $enableAdmin);
+        $this->webhooks = new VoiceWebhooks($client, $enableAdmin);
     }
 }

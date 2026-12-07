@@ -332,7 +332,8 @@ class Messages
      *     class (other, moderation, att_limit, p2p_stop, campaign_opt_out, dnc_blocked, bind_hold_expired).
      *     Omitted: every reason.
      * @param array $options Additional request options
-     * @return array { rows, totalCount, totalErrors: { sms, mms, p2p, all }, page, limit }
+     * @return array { rows, totalCount, totalErrors: { sms, mms, p2p, all }, page, limit }; page and limit
+     *     are always integers (the validated values, defaults 1 and 50).
      */
     public function getAnalyticsByErrorCode(array $params = [], array $options = []): array
     {
@@ -454,6 +455,7 @@ class Messages
      * recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is recorded,
      * sent or charged. Mixing test numbers with any other recipient is rejected with 400 and
      * details.code MIXED_TEST_RECIPIENTS; send them separately.
+     * details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
      *
      * @param string $senderPhoneNumber Digits-only 5-6 digit Short Code or 10+ digit long number, or a READY alphanumeric sender ID (e.g. "ACME"; UK recipients and SMS only). Every message from an alphanumeric sender gets "\nOpt out: sihou.io/o/{code}" appended by the server, counted in segments.
      * @param string|array $recipientPhoneNumbers 10+ digit recipients; Short Codes permit exactly one, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1)
@@ -613,6 +615,7 @@ class Messages
      * recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is recorded,
      * sent or charged. Mixing test numbers with any other recipient is rejected with 400 and
      * details.code MIXED_TEST_RECIPIENTS; send them separately.
+     * details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
      *
      * @param string $senderPhoneNumber Digits-only 5-6 digit Short Code or 10+ digit long number
      * @param array $recipientPhoneNumbers 10+ digit recipients; Short Codes permit exactly one, and it must be a +1 (US/Canada) number (a bare 10-digit number is treated as +1)
@@ -695,6 +698,7 @@ class Messages
      * recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is recorded,
      * sent or charged. Mixing test numbers with any other recipient is rejected with 400 and
      * details.code MIXED_TEST_RECIPIENTS; send them separately.
+     * details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
      *
      * @param string $senderPhoneNumber 10+ digit long number; Short Codes do not support group messaging
      * @param array $recipientPhoneNumbers The recipient phone numbers

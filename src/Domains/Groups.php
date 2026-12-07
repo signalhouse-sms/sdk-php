@@ -244,8 +244,9 @@ class Groups
     /**
      * Connect (or reconnect) a group's Ontraport account. The API Key and App ID are verified with a
      * read-only call to Ontraport before anything is stored; a bad pair throws rather than saving.
-     * Requires a Signal House Admin to have enabled featureFlags.ontraportIntegration for the group
-     * first (opt-in, off by default) - otherwise this throws a validation error.
+     * Requires featureFlags.ontraportIntegration to be on for the group - it defaults to true for new
+     * groups, but a Signal House Admin can turn it off as a kill switch, in which case this throws a
+     * validation error.
      * Role: admin, developer, signalhouse_admin.
      *
      * @param string $groupId The group
