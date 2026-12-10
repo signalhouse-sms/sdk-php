@@ -33,7 +33,7 @@ class Compliance
      * @param string|null $objectType CAMPAIGN, BRAND, NUMBER, RCS_AGENT or SUBGROUP
      * @param string|null $objectId The object's ID
      * @param string|null $subgroupId Only cases in this subgroup
-     * @param bool|null $suspended true for cases with an open suspension or hold, false for the rest
+     * @param bool|null $suspended true for cases with an open suspension, false for the rest
      * @param string|null $from Opened on or after this ISO 8601 time
      * @param string|null $to Opened on or before this ISO 8601 time
      * @param string|null $sort createdAt (the API default), fixBy or severity
@@ -166,6 +166,128 @@ class Compliance
         $this->client->require(['fileId' => $fileId]);
         $safeFileId = rawurlencode($fileId);
         return $this->client->request("/compliance/files/{$safeFileId}", array_merge([
+            'method' => 'GET',
+        ], $options));
+    }
+
+    /**
+     * Get one entity's compliance measures for a range: counts, the period before, each measure against Signal
+     * House's lines, the 7-day health, the standing and, for your group, the open items. Roles: api, admin,
+     * developer, billing, user.
+     *
+     * @param string|null $groupId A group you can view; null uses your active group
+     * @param string|null $scope group (the API default), subgroup, brand, campaign or number
+     * @param string|null $id The subgroup, brand, campaign or number; required unless scope is group
+     * @param string|null $days today, 7 (the API default), 30 or 90; each counts today
+     * @param string|null $children Also break the entity down by subgroup, brand, campaign or number
+     * @param array $options Additional request options
+     * @return array The response; data is {scope, id, groupId, days, window, updatedAt, entity, messaging, voice,
+     *               health, standing, openItems?, children?}
+     */
+    public function getMeasures(
+        ?string $groupId = null,
+        ?string $scope = null,
+        ?string $id = null,
+        ?string $days = null,
+        ?string $children = null,
+        array $options = []
+    ): array {
+        $queryString = $this->client->getQueryString([
+            'groupId' => $groupId,
+            'scope' => $scope,
+            'id' => $id,
+            'days' => $days,
+            'children' => $children,
+        ]);
+        return $this->client->request("/compliance/measures{$queryString}", array_merge([
+            'method' => 'GET',
+        ], $options));
+    }
+
+    /**
+     * Get daily message counts for one entity and its group, for a trend chart, with the entity's suspensions in
+     * the range. Roles: api, admin, developer, billing, user.
+     *
+     * @param string|null $groupId A group you can view; null uses your active group
+     * @param string|null $scope group (the API default), subgroup, brand, campaign or number
+     * @param string|null $id The subgroup, brand, campaign or number; required unless scope is group
+     * @param string|null $days 14, 30 (the API default) or 90
+     * @param array $options Additional request options
+     * @return array The response; data is {scope, id, days, points, lines, suspensions}
+     */
+    public function getMeasureSeries(
+        ?string $groupId = null,
+        ?string $scope = null,
+        ?string $id = null,
+        ?string $days = null,
+        array $options = []
+    ): array {
+        $queryString = $this->client->getQueryString([
+            'groupId' => $groupId,
+            'scope' => $scope,
+            'id' => $id,
+            'days' => $days,
+        ]);
+        return $this->client->request("/compliance/measures/series{$queryString}", array_merge([
+            'method' => 'GET',
+        ], $options));
+    }
+
+    /**
+     * Get the compliance standing of each item on one page of a list, from one request. Numbers also return
+     * calls: {places, blocked, labels}. Roles: api, admin, developer, billing, user.
+     *
+     * @param string $level subgroup, brand, campaign or number
+     * @param array $ids Up to 100 ids of that level, sent as one comma-separated value
+     * @param string|null $groupId A group you can view; null uses your active group
+     * @param string|null $days today, 7 (the API default), 30 or 90
+     * @param array $options Additional request options
+     * @return array The response; data is {days, statuses}, keyed by id
+     * @throws ValidationException If level or ids is missing
+     */
+    public function getStatuses(string $level, array $ids, ?string $groupId = null, ?string $days = null, array $options = []): array
+    {
+        $joinedIds = implode(',', $ids);
+        $this->client->require(['level' => $level, 'ids' => $joinedIds]);
+        $queryString = $this->client->getQueryString([
+            'groupId' => $groupId,
+            'level' => $level,
+            'ids' => $joinedIds,
+            'days' => $days,
+        ]);
+        return $this->client->request("/compliance/statuses{$queryString}", array_merge([
+            'method' => 'GET',
+        ], $options));
+    }
+
+    /**
+     * Get the messages Signal House's content check stopped before sending, newest first. The recipient shows only
+     * its last 4 digits. Roles: api, admin, developer, billing, user.
+     *
+     * @param string|null $groupId A group you can view; null uses your active group
+     * @param string|null $days today, 7 (the API default), 30 or 90
+     * @param string|null $category Only this reason, for example Phishing
+     * @param int|null $page Page number, from 1
+     * @param int|null $limit Messages per page, 1-100
+     * @param array $options Additional request options
+     * @return array The response; data is {data, total, page, limit, totalPages, categories, counts}
+     */
+    public function getFlaggedMessages(
+        ?string $groupId = null,
+        ?string $days = null,
+        ?string $category = null,
+        ?int $page = null,
+        ?int $limit = null,
+        array $options = []
+    ): array {
+        $queryString = $this->client->getQueryString([
+            'groupId' => $groupId,
+            'days' => $days,
+            'category' => $category,
+            'page' => $page,
+            'limit' => $limit,
+        ]);
+        return $this->client->request("/compliance/flagged{$queryString}", array_merge([
             'method' => 'GET',
         ], $options));
     }

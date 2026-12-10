@@ -102,4 +102,21 @@ $compliance->getFile('CF1/2');
 check($url === '/compliance/files/CF1%2F2' && $options['method'] === 'GET' && !array_key_exists('body', $options), 'getFile');
 check(throws(ValidationException::class, fn () => $compliance->getFile('')), 'getFile requires fileId');
 
-echo "Compliance PHP contracts passed (getCases, getCase, answerRequirement, uploadFile, getFile, validation)\n";
+$compliance->getMeasures(scope: 'campaign', id: 'C3PW9NE', days: '30', children: 'number');
+[$url, $options] = end($client->calls);
+check($url === '/compliance/measures?scope=campaign&id=C3PW9NE&days=30&children=number' && $options['method'] === 'GET' && !array_key_exists('body', $options), 'getMeasures sends the given scope, id, range and breakdown');
+$compliance->getMeasures();
+check(end($client->calls)[0] === '/compliance/measures', 'getMeasures sends no query when nothing is given');
+$compliance->getMeasureSeries(scope: 'number', id: '15125550100', days: '14');
+check(end($client->calls)[0] === '/compliance/measures/series?scope=number&id=15125550100&days=14', 'getMeasureSeries');
+
+$compliance->getStatuses('number', ['15125550100', '15125550101']);
+[$url, $options] = end($client->calls);
+check($url === '/compliance/statuses?level=number&ids=15125550100%2C15125550101' && $options['method'] === 'GET', 'getStatuses joins the ids');
+check(throws(ValidationException::class, fn () => $compliance->getStatuses('', ['1'])), 'getStatuses requires level');
+check(throws(ValidationException::class, fn () => $compliance->getStatuses('number', [])), 'getStatuses requires ids');
+
+$compliance->getFlaggedMessages(days: '7', category: 'Phishing', page: 2, limit: 25);
+check(end($client->calls)[0] === '/compliance/flagged?days=7&category=Phishing&page=2&limit=25', 'getFlaggedMessages forwards the range, reason and page');
+
+echo "Compliance PHP contracts passed (getCases, getCase, answerRequirement, uploadFile, getFile, getMeasures, getMeasureSeries, getStatuses, getFlaggedMessages, validation)\n";

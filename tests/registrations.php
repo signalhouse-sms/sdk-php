@@ -232,6 +232,12 @@ foreach ($searchLists as $expectedPath => [$domain, $method]) {
     check(end($client->calls)[0] === "$expectedPath?groupId=G1&search=%28512%29+555", "$method sends one search string");
 }
 
+// The campaign and number lists send includeTotal as a true/false query value.
+foreach (['/campaign' => $searchLists['/campaign'], '/number' => $searchLists['/number']] as $expectedPath => [$domain, $method]) {
+    $domain->$method(['groupId' => 'G1', 'page' => 1, 'limit' => 25, 'includeTotal' => true]);
+    check(end($client->calls)[0] === "$expectedPath?groupId=G1&page=1&limit=25&includeTotal=true", "$method serializes includeTotal");
+}
+
 // A toll-free brand's five business details are sent as given, with the rest of the brand.
 $tollFreeBrand = [
     'subgroupId' => 'S0000001', 'displayName' => 'Acme', 'companyName' => 'Acme Inc', 'street' => '1 Main St',

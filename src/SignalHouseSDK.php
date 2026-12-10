@@ -9,6 +9,7 @@ use SignalHouse\SDK\Domains\Brands;
 use SignalHouse\SDK\Domains\Campaigns;
 use SignalHouse\SDK\Domains\Compliance;
 use SignalHouse\SDK\Domains\Groups;
+use SignalHouse\SDK\Domains\Insights;
 use SignalHouse\SDK\Domains\Landings;
 use SignalHouse\SDK\Domains\Templates;
 use SignalHouse\SDK\Domains\Rcs;
@@ -35,6 +36,7 @@ class SignalHouseSDK
     public Campaigns $campaigns;
     public Compliance $compliance;
     public Groups $groups;
+    public Insights $insights;
     public Landings $landings;
     public Templates $templates;
     public Rcs $rcs;
@@ -79,6 +81,7 @@ class SignalHouseSDK
         $this->campaigns = new Campaigns($client, $multipartClient, $enableAdmin);
         $this->compliance = new Compliance($client, $multipartClient, $enableAdmin);
         $this->groups = new Groups($client, $enableAdmin);
+        $this->insights = new Insights($client, $enableAdmin);
         $this->landings = new Landings($client, $multipartClient, $enableAdmin);
         $this->templates = new Templates($client, $multipartClient, $enableAdmin);
         $this->rcs = new Rcs($client, $multipartClient);
