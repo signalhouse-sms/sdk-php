@@ -29,7 +29,7 @@ class Insights
      * ones, or your own dates with startDate and endDate. status is ready with figures, collecting while the scope has
      * too little traffic or history, and disabled when AI Insights are off for the group. Without startDate and
      * endDate, figures come from the hourly report (UTC days); generatedAt says when they were computed. With them,
-     * figures are read for your own dates and kept for 5 minutes; if they are not read within 3 seconds, the server is
+     * figures are read for your own dates and kept for 1 minute; if they are not read within 3 seconds, the server is
      * too busy to read them, or the read fails, the hourly report comes back instead, with its own window and UTC trend
      * days. With no hourly report yet, a collecting report comes back on your dates.
      *

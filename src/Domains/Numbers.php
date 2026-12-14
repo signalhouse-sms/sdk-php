@@ -185,6 +185,9 @@ class Numbers
      * asynchronously; per-number completion is delivered via webhook/polling, not in this response.
      * Poll the returned orderId with getTollFreeOrderStatus.
      *
+     * A 503 TOLL_FREE_ORDER_INCOMPLETE means only some of the order was queued (details: orderId, queued, quantity).
+     * Retry it with the same Idempotency-Key and the same body, never a new key: a new key orders every number again.
+     *
      * @param int $quantity The number of Toll-Free numbers to purchase (1-10)
      * @param string $subgroupId The subgroup the purchased numbers are assigned to
      * @param array $options Additional request options
