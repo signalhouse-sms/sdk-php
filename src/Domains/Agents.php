@@ -585,15 +585,20 @@ class Agents
     /**
      * Pause an agent on one conversation (its number + one contact). The agent stops answering that
      * contact on that number until the conversation is resumed; there is no timer. The conversation's
-     * pending replies are rejected. Pausing a paused conversation keeps the original pause.
+     * pending replies are rejected. Pausing a paused conversation keeps the original pause, unless
+     * the number's previous owner left it: that pause is replaced.
      *
      * Allowed roles: api, admin, developer, billing, user.
      *
      * @param string $channel The channel; must be "sms"
      * @param string $endpointValue The agent's number: 10 to 15 digits, country code included, no "+"
      * @param string $contactIdentifier The contact's number: 10 to 15 digits, country code included, no "+"
-     * @param array $pauseData Optional 'reason': "human_reply" or "manual" (the default). Sent as an
-     *                         empty JSON object when empty.
+     * @param array $pauseData Optional 'reason': "human_reply" or "manual" (the default). Optional
+     *                         'expectedSubgroupId': the subgroup you believe the number's agent belongs
+     *                         to; if the number belongs to another subgroup, the call returns 409 and
+     *                         changes nothing. Leaving the key out pauses with no owner check, so do
+     *                         not drop it when an owner lookup came back empty; null is sent, and the
+     *                         API refuses it. Sent as an empty JSON object when empty.
      * @param array $options Additional request options
      * @return array The response from the server (the pause)
      */
@@ -627,13 +632,18 @@ class Agents
      * @param string $endpointValue The agent's number: 10 to 15 digits, country code included, no "+"
      * @param string $contactIdentifier The contact's number: 10 to 15 digits, country code included, no "+"
      * @param array $options Additional request options
+     * @param string|null $expectedSubgroupId The subgroup you believe owns the pause; if the pause or the
+     *                                        number belongs to another subgroup, the call returns 409 and
+     *                                        changes nothing. null resumes with no owner check, so do not
+     *                                        pass the result of an owner lookup that came back empty
      * @return array The response from the server (the removed pause)
      */
     public function resumeAgentConversation(
         string $channel,
         string $endpointValue,
         string $contactIdentifier,
-        array $options = []
+        array $options = [],
+        ?string $expectedSubgroupId = null
     ): array {
         $this->client->require([
             'channel' => $channel,
@@ -643,7 +653,8 @@ class Agents
         $safeChannel = rawurlencode($channel);
         $safeEndpointValue = rawurlencode($endpointValue);
         $safeContactIdentifier = rawurlencode($contactIdentifier);
-        return $this->client->request("/agent/pauses/{$safeChannel}/{$safeEndpointValue}/{$safeContactIdentifier}", array_merge([
+        $queryString = $this->client->getQueryString(['expectedSubgroupId' => $expectedSubgroupId]);
+        return $this->client->request("/agent/pauses/{$safeChannel}/{$safeEndpointValue}/{$safeContactIdentifier}{$queryString}", array_merge([
             'method' => 'DELETE',
         ], $options));
     }

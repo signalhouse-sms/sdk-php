@@ -136,7 +136,11 @@ class Users
      * @param string $id The user ID
      * @param array $data The data to update. For a customer API key, allowedIps / allowedCountries /
      *                    allowedDestinationCountries replace its restrictions ([] removes one); this needs an
-     *                    interactive admin or developer session.
+     *                    interactive admin or developer session. Setting status to "inactive" on an API key
+     *                    revokes it permanently: a revoked key cannot be reactivated. A developer may only
+     *                    revoke a customer API key in the developer's active group or change its restrictions, from an interactive
+     *                    session (not a connector token); a developer cannot reactivate a key, change any other
+     *                    field, or update a human user.
      * @param array $options Additional request options
      * @return array The response from the server
      */
