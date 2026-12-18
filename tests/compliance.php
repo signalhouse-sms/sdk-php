@@ -107,6 +107,8 @@ $compliance->getMeasures(scope: 'campaign', id: 'C3PW9NE', days: '30', children:
 check($url === '/compliance/measures?scope=campaign&id=C3PW9NE&days=30&children=number' && $options['method'] === 'GET' && !array_key_exists('body', $options), 'getMeasures sends the given scope, id, range and breakdown');
 $compliance->getMeasures();
 check(end($client->calls)[0] === '/compliance/measures', 'getMeasures sends no query when nothing is given');
+$compliance->getMeasures(children: 'number', childrenSortBy: 'optOutRate', childrenSortOrder: 'asc', includeCallingTables: true);
+check(end($client->calls)[0] === '/compliance/measures?children=number&childrenSortBy=optOutRate&childrenSortOrder=asc&includeCallingTables=true', 'getMeasures sends the breakdown sort and the calling tables flag');
 $compliance->getMeasureSeries(scope: 'number', id: '15125550100', days: '14');
 check(end($client->calls)[0] === '/compliance/measures/series?scope=number&id=15125550100&days=14', 'getMeasureSeries');
 

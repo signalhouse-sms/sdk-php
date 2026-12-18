@@ -353,7 +353,10 @@ CAMPAIGNS  ($signalHouse->campaigns)
 --------------------------------------------------------------------------------
   getCampaigns(array $params = [], array $options = [])
     List campaigns with filters. $params keys: id, brandId, subgroupId,
-    groupId, page, limit, status, registrationType, search, includeTotal (bool).
+    groupId, page, limit, status, registrationType, search, sortBy, sortOrder,
+    includeTotal (bool).
+    sortBy (with groupId): campaignId, brandId, subgroupId, createdAt, status
+    or usecase. sortOrder: asc or desc (default).
     includeTotal: with groupId, page and limit, true returns
     { data, total, page, limit, totalPages } instead of the array.
     search: a string or an array; an array sends each value as its own
@@ -438,13 +441,19 @@ COMPLIANCE  ($signalHouse->compliance)
     Roles: api, admin, developer, billing, user.
 
   getMeasures(?string $groupId, ?string $scope, ?string $id, ?string $days,
-      ?string $children, ?array $options)
+      ?string $children, ?array $options, ?string $childrenSortBy,
+      ?string $childrenSortOrder, ?bool $includeCallingTables)
     GET /compliance/measures. One entity's measures against Signal House's
     lines for today, 7, 30 or 90 days: messaging and voice counts and judged
     measures, the 7-day health, the standing (good, over, suspended or idle)
     and, for your group, openItems. scope: group (default), subgroup, brand,
     campaign or number; id is required unless scope is group. children adds a
-    breakdown by subgroup, brand, campaign or number.
+    breakdown by subgroup, brand, campaign or number. childrenSortBy sorts it by
+    name, standing, outbound, spamReportedNumbers, optOutRate,
+    carrierFilteringRate, flaggedRate or optOutSends; childrenSortOrder is asc or
+    desc (default). includeCallingTables true adds calling: { numbers, subgroups,
+    truncated }, the numbers that placed calls, riskiest first, and the same calls
+    per subgroup.
     Roles: api, admin, developer, billing, user.
 
   getMeasureSeries(?string $groupId, ?string $scope, ?string $id,
@@ -691,7 +700,13 @@ NUMBERS  ($signalHouse->numbers)
   getPhoneNumbers(array $params = [], array $options = [])
     List your phone numbers with filters. $params keys: phoneNumber,
     campaignId, registrationId, brandId, subgroupId, groupId, page, limit,
-    currentTollFreeCarrier (bool), released (bool), search, includeTotal (bool).
+    currentTollFreeCarrier (bool), released (bool), search, status, sortBy,
+    sortOrder, includeTotal (bool).
+    status (with groupId): PENDING, IN_PROGRESS, READY, DEACTIVATED,
+    PENDING_RELEASE or RELEASED. RELEASED needs released true, and released true
+    takes no other status.
+    sortBy (with groupId): phoneNumber, createdAt, status or campaignId.
+    sortOrder: asc or desc (default).
     registrationId: filter to numbers provisioned under this registration.
     includeTotal: with groupId, page and limit, true returns
     { data, total, page, limit, totalPages } instead of the array.
@@ -798,7 +813,11 @@ SUBGROUPS  ($signalHouse->subgroups)
 --------------------------------------------------------------------------------
   getSubgroups(array $params = [], array $options = [])
     List subgroups with filters. $params keys: id, groupId, search, page,
-    limit.
+    limit, sortBy, sortOrder, includeTotal (bool).
+    sortBy (with groupId): subgroupId, subgroupName, createdAt or status.
+    sortOrder: asc or desc (default).
+    includeTotal: with groupId, page and limit, true returns
+    { data, total, page, limit, totalPages } instead of the array.
     search: a string or an array; an array sends each value as its own
     search key and every value must match. Free text matches subgroupId,
     subgroupName and subgroupCompanyName; "field:term" searches one of them.
@@ -1438,7 +1457,8 @@ website, email, phoneLabel, websiteLabel, emailLabel (captions, max 40;
 submit defaults them to Call, Website and Email), privacyPolicyUrl, termsUrl),
 consent (optInDetails, optInUrl, optInResponse, optOutDetails, optOutResponse,
 helpResponse, campaignDescription, messageExamples, estimatedMonthlyVolume,
-launchVideoUrl; every field is required before submit), useCase (OTP |
+launchVideoUrl, launchUseCases (1-5, defaults from useCase); every field but
+launchUseCases is required before the launch request), useCase (OTP |
 TRANSACTIONAL | PROMOTIONAL | MULTI_USE), billingCategory (NON_CONVERSATIONAL
 default | CONVERSATIONAL), defaultFallback {mode, channel, from},
 excludedCarriers ([] or ['T_MOBILE'], the carrier partner's carrier name) and

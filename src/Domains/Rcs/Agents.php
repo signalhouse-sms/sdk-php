@@ -16,7 +16,10 @@ use SignalHouse\SDK\HttpClient;
  * heroUrl, phone (E.164), website, email, phoneLabel, websiteLabel, emailLabel (captions, max 40; submit defaults
  * them to Call, Website and Email), privacyPolicyUrl, termsUrl), consent (optInDetails, optInUrl, optInResponse,
  * optOutDetails, optOutResponse, helpResponse, campaignDescription, messageExamples (1-6), estimatedMonthlyVolume
- * (UP_TO_10K|10K_100K|100K_500K|500K_1M|1M_PLUS), launchVideoUrl; every field is required before the launch request),
+ * (UP_TO_10K|10K_100K|100K_500K|500K_1M|1M_PLUS), launchVideoUrl, launchUseCases (1-5 of ALERTS|CHAT|DONATION|
+ * EDUCATION|FRAUD_ALERTS|PROMOTIONAL_MARKETING|PUBLIC_SERVICE_ANNOUNCEMENT|TWO_FACTOR_AUTHENTICATION|VOTING_POLLING|
+ * POLITICAL|M2M|SWEEPSTAKES_CONTEST, what the launch request says the agent sends; defaults from useCase); every field
+ * but launchUseCases is required before the launch request),
  * contact (firstName, lastName, role, email, mobile: the individual at the brand the carrier partner's reviewers may
  * write to; required in full before the launch request), useCase
  * (OTP|TRANSACTIONAL|PROMOTIONAL|MULTI_USE), billingCategory (NON_CONVERSATIONAL (default)|CONVERSATIONAL),

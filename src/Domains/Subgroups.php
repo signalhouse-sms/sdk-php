@@ -18,10 +18,14 @@ class Subgroups
     /**
      * Get a list of subgroups with optional filters
      *
-     * @param array $params Filter parameters (id, groupId, search, page, limit)
+     * @param array $params Filter parameters (id, groupId, search, page, limit, sortBy, sortOrder, includeTotal)
      *                      search (string or array of strings): an array sends each value as its own search key, and
      *                      every value must match. Free text matches subgroupId, subgroupName and subgroupCompanyName;
      *                      "field:term" searches one of those fields. Each term is 3 to 100 characters, at most 5 terms.
+     *                      sortBy, with groupId: subgroupId (the default order), subgroupName, createdAt or status.
+     *                      sortOrder: asc or desc (the API default), for sortBy.
+     *                      includeTotal (boolean): with groupId, page and limit, when true return
+     *                      { data, total, page, limit, totalPages } instead of the array.
      * @param array $options Additional request options
      * @return array The response from the server
      */

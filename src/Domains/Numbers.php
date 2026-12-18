@@ -87,7 +87,7 @@ class Numbers
     /**
      * Get a list of phone numbers with optional filters
      *
-     * @param array $params Filter parameters (phoneNumber, campaignId, registrationId, brandId, subgroupId, groupId, page, limit, currentTollFreeCarrier, released, search, includeTotal).
+     * @param array $params Filter parameters (phoneNumber, campaignId, registrationId, brandId, subgroupId, groupId, page, limit, currentTollFreeCarrier, released, search, status, sortBy, sortOrder, includeTotal).
      *     registrationId filters to numbers provisioned under this registration.
      *     currentTollFreeCarrier (bool), with groupId or subgroupId: when true, return only the toll-free numbers a new
      *     toll-free campaign in that group can use.
@@ -97,6 +97,10 @@ class Numbers
      *     match. Free text matches phoneNumber and friendlyName; "field:term" searches one of those fields. A term that
      *     reads as a phone number (digits, spaces, + ( ) . -) matches the number's digits, so "(512) 555" finds
      *     15125550100. Each term is 3 to 100 characters, at most 5 terms.
+     *     status, with groupId: PENDING, IN_PROGRESS, READY, DEACTIVATED, PENDING_RELEASE or RELEASED. RELEASED needs
+     *     released true, and released true takes no other status.
+     *     sortBy, with groupId: phoneNumber (the default order), createdAt, status or campaignId.
+     *     sortOrder: asc or desc (the API default), for sortBy.
      *     includeTotal (boolean): with groupId, page and limit, when true return
      *     { data, total, page, limit, totalPages } instead of the array.
      * @param array $options Additional request options

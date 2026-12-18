@@ -181,8 +181,13 @@ class Compliance
      * @param string|null $days today, 7 (the API default), 30 or 90; each counts today
      * @param string|null $children Also break the entity down by subgroup, brand, campaign or number
      * @param array $options Additional request options
+     * @param string|null $childrenSortBy With $children: name, standing, outbound, spamReportedNumbers, optOutRate,
+     *                                    carrierFilteringRate, flaggedRate or optOutSends
+     * @param string|null $childrenSortOrder Direction of $childrenSortBy: asc or desc (the API default)
+     * @param bool|null $includeCallingTables When true, also return calling: the numbers that placed calls, riskiest
+     *                                        first, and the same calls per subgroup
      * @return array The response; data is {scope, id, groupId, days, window, updatedAt, entity, messaging, voice,
-     *               health, standing, openItems?, children?}
+     *               health, standing, openItems?, children?, calling?}
      */
     public function getMeasures(
         ?string $groupId = null,
@@ -190,7 +195,10 @@ class Compliance
         ?string $id = null,
         ?string $days = null,
         ?string $children = null,
-        array $options = []
+        array $options = [],
+        ?string $childrenSortBy = null,
+        ?string $childrenSortOrder = null,
+        ?bool $includeCallingTables = null
     ): array {
         $queryString = $this->client->getQueryString([
             'groupId' => $groupId,
@@ -198,6 +206,9 @@ class Compliance
             'id' => $id,
             'days' => $days,
             'children' => $children,
+            'childrenSortBy' => $childrenSortBy,
+            'childrenSortOrder' => $childrenSortOrder,
+            'includeCallingTables' => $includeCallingTables,
         ]);
         return $this->client->request("/compliance/measures{$queryString}", array_merge([
             'method' => 'GET',

@@ -238,6 +238,14 @@ foreach (['/campaign' => $searchLists['/campaign'], '/number' => $searchLists['/
     check(end($client->calls)[0] === "$expectedPath?groupId=G1&page=1&limit=25&includeTotal=true", "$method serializes includeTotal");
 }
 
+// The subgroup, campaign and number lists send their sort; numbers add a status and subgroups the total.
+foreach (['/subgroup' => ['includeTotal' => true], '/campaign' => [], '/number' => ['status' => 'READY']] as $expectedPath => $extra) {
+    [$domain, $method] = $searchLists[$expectedPath];
+    $domain->$method(['groupId' => 'G1', 'sortBy' => 'createdAt', 'sortOrder' => 'desc'] + $extra);
+    $sent = ['/subgroup' => '&includeTotal=true', '/campaign' => '', '/number' => '&status=READY'][$expectedPath];
+    check(end($client->calls)[0] === "$expectedPath?groupId=G1&sortBy=createdAt&sortOrder=desc$sent", "$method sends the sort");
+}
+
 // A toll-free brand's five business details are sent as given, with the rest of the brand.
 $tollFreeBrand = [
     'subgroupId' => 'S0000001', 'displayName' => 'Acme', 'companyName' => 'Acme Inc', 'street' => '1 Main St',
