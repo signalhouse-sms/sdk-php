@@ -374,6 +374,15 @@ class Agents
      *                           most once; detail (up to 200 characters) is shown to
      *                           staff. Any other promise is held for review. A non-empty
      *                           list on webchat or voice is rejected.
+     *                           The sms channel also accepts replyHours: ['start' =>
+     *                           '09:00', 'end' => '17:00', 'days' => ['monday', ...]]
+     *                           or null. When set, the agent sends by itself on
+     *                           autopilot only in those hours, in the contact's time
+     *                           zone; any other reply is held for a person (reason
+     *                           "reply_hours"). Times are 24h "HH:MM" within 09:00 to
+     *                           21:00, start before end; each day at most once. Quiet
+     *                           hours still apply. null removes the limit. Hours on
+     *                           webchat or voice are rejected.
      *                           Spoken channels also accept: speed (0.7-1.2), stability
      *                           (0-1), similarityBoost (0-1), speechModel (string — how
      *                           the agent is voiced, chosen independently of llmModel),
@@ -662,7 +671,9 @@ class Agents
     /**
      * List held agent replies (the Pending Replies queue) in a group, newest first. Each draft
      * carries agentReplyDraftId, groupId, subgroupId, agentProfileId, conversationId, channel,
-     * endpointValue, contactPhoneNumber, inboundText, draftText, sentText, reason, status,
+     * endpointValue, contactPhoneNumber, inboundText, draftText, sentText, reason
+     * ("review_mode", "escalation", "fallback", "guardrail", "quiet_hours", "reply_hours" or
+     * "autopilot"), status,
      * decidedBy, decidedAt, sentMessageId, deliveredBy ("signalhouse" or "external"; null until
      * decided), failureReason ("delivery_unconfirmed" or null), claimId (the current claim's id;
      * null until claimed), createdAt, and updatedAt.

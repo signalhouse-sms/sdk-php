@@ -175,6 +175,10 @@ class Campaigns
      * `source` is CARRIER, UPSTREAM or BRAND (the carrier suspended the whole brand). A suspension applies to one
      * carrier, so `status` stays ACTIVE. Subscribe to the CAMPAIGN_SUSPENDED / CAMPAIGN_UNSUSPENDED webhook events
      * to be told when an entry opens or is lifted.
+     *
+     * On a CNP campaign (its `cnp` field is set), `brandId` is the TCR brand ID and there is no Signal House
+     * brand record for it, so the brand's details are in `cnp.brand`: `{ brandId, displayName, companyName,
+     * entityType, website, email, phone }`.
      */
     public function getCampaigns(array $params = [], array $options = []): array
     {
@@ -248,6 +252,32 @@ class Campaigns
         $queryString = $this->client->getQueryString(['groupId' => $groupId]);
 
         return $this->client->request("/campaign/throughput-usage{$queryString}", array_merge([
+            'method' => 'GET',
+        ], $options));
+    }
+
+    /**
+     * List an account's CNP campaigns, newest share first. A CNP campaign is one a CSP registered in its own TCR
+     * account and shared with Signal House; it shows up here only after Signal House staff approve or decline it for
+     * this account. Roles: api, admin, developer, billing, user.
+     *
+     * @param string $groupId The group identifier
+     * @param int|null $page Page number (default 1)
+     * @param int|null $limit Results per page (default 25, at most 100)
+     * @param array $options Additional request options
+     * @return array The response from the server; data is { data, total, page, limit, totalPages }. Each row is
+     *     { campaignId, cspId, cspName, sharedAt, tcrStatus, sharingStatus, reviewStatus, reviewedAt, decline,
+     *     withdrawnAt, withdrawnReason, brand, usecase, description, campaign }; decline is { explanation,
+     *     rejectionCategories, declinedAt } or null, and campaign is { status, electedAt, submissionQueuedAt,
+     *     lastError, recheckRequestedAt } or null when this account has no campaign for it.
+     */
+    public function getGroupCNPCampaigns(string $groupId, ?int $page = null, ?int $limit = null, array $options = []): array
+    {
+        $this->client->require(['groupId' => $groupId]);
+        $safeGroupId = rawurlencode($groupId);
+        $queryString = $this->client->getQueryString(['page' => $page, 'limit' => $limit]);
+
+        return $this->client->request("/campaign/cnp/group/{$safeGroupId}{$queryString}", array_merge([
             'method' => 'GET',
         ], $options));
     }
@@ -494,6 +524,10 @@ class Campaigns
     /**
      * Update an existing campaign
      *
+     * For a CNP campaign (its cnp field is set), only tag can change; any other field returns 400 "This is a CNP
+     * campaign registered in your own TCR account. Change it in TCR and we'll pick up the changes automatically.
+     * Only the tag can be changed here."
+     *
      * @param string $campaignId The ID of the campaign
      * @param array $campaignData The data to update. For a Toll-Free campaign, pass the editable
      *                            Toll-Free fields under a 'tollFree' sub-array (useCase,
@@ -519,6 +553,9 @@ class Campaigns
     /**
      * Delete a campaign (mark as EXPIRED)
      *
+     * For a CNP campaign, customers get 400 "This is a CNP campaign registered in your own TCR account. To stop it,
+     * deactivate it in TCR and we'll expire it here automatically." Signal House staff can delete it.
+     *
      * @param string $campaignId The ID of the campaign
      * @param array $options Additional request options
      * @return array The response from the server
@@ -535,6 +572,10 @@ class Campaigns
     /**
      * Appeal a DCA rejection for a campaign.
      *
+     * For a CNP campaign, only Signal House staff can appeal; customers get 400 "This is a CNP campaign. Update it
+     * in your TCR account and our team will resubmit it for you." Staff can also resubmit a CNP campaign in
+     * TCR_UPSTREAM_FAILED, DCA_DRAFT, DCA_DRAFT_FAILED or DCA_REGISTER_FAILED.
+     *
      * @param string $campaignId The ID of the campaign
      * @param array $options Additional request options
      * @return array The response from the server
@@ -550,6 +591,9 @@ class Campaigns
 
     /**
      * Nudge a connectivity partner to prioritize review of a campaign.
+     *
+     * A CNP campaign can't be nudged: every role gets 400 "This is a CNP campaign registered in your own TCR
+     * account, so it can't be nudged from here."
      *
      * @param string $campaignId The ID of the campaign
      * @param array $options Additional request options
