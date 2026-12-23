@@ -464,6 +464,7 @@ class Messages
      * @param bool $enableShortlink Whether to enable shortlinks
      * @param array $options Additional request options
      * @param bool $filterLandlinesAndInactiveNumbers Whether to filter out landline and inactive numbers before sending
+     * @param int|null $maxQueueSeconds Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
      * @return array The response from the server
      */
     public function sendSMS(
@@ -473,7 +474,8 @@ class Messages
         ?string $statusCallbackUrl = null,
         bool $enableShortlink = false,
         array $options = [],
-        bool $filterLandlinesAndInactiveNumbers = false
+        bool $filterLandlinesAndInactiveNumbers = false,
+        ?int $maxQueueSeconds = null
     ): array {
         $this->client->require([
             'senderPhoneNumber' => $senderPhoneNumber,
@@ -490,6 +492,9 @@ class Messages
 
         if ($filterLandlinesAndInactiveNumbers) {
             $body['filterLandlinesAndInactiveNumbers'] = true;
+        }
+        if ($maxQueueSeconds !== null) {
+            $body['maxQueueSeconds'] = $maxQueueSeconds;
         }
 
         if ($statusCallbackUrl !== null) {
@@ -627,6 +632,7 @@ class Messages
      * @param array|null $images Optional image file paths
      * @param array $options Additional request options
      * @param bool $filterLandlinesAndInactiveNumbers Whether to filter out landline and inactive numbers before sending
+     * @param int|null $maxQueueSeconds Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
      * @return array The response from the server
      */
     public function sendMMS(
@@ -639,7 +645,8 @@ class Messages
         bool $enableCompression = true,
         ?array $images = null,
         array $options = [],
-        bool $filterLandlinesAndInactiveNumbers = false
+        bool $filterLandlinesAndInactiveNumbers = false,
+        ?int $maxQueueSeconds = null
     ): array {
         $this->client->require([
             'senderPhoneNumber' => $senderPhoneNumber,
@@ -673,6 +680,9 @@ class Messages
         $multipart[] = ['name' => 'enableCompression', 'contents' => $enableCompression ? 'true' : 'false'];
         if ($filterLandlinesAndInactiveNumbers) {
             $multipart[] = ['name' => 'filterLandlinesAndInactiveNumbers', 'contents' => 'true'];
+        }
+        if ($maxQueueSeconds !== null) {
+            $multipart[] = ['name' => 'maxQueueSeconds', 'contents' => (string) $maxQueueSeconds];
         }
 
         return $this->multipartClient->request('/message/mms', array_merge([
@@ -710,6 +720,7 @@ class Messages
      * @param array|null $images Optional image file paths
      * @param array $options Additional request options
      * @param bool $filterLandlinesAndInactiveNumbers Whether to filter out landline and inactive numbers before sending
+     * @param int|null $maxQueueSeconds Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
      * @return array The response from the server
      */
     public function sendGroupMessage(
@@ -722,7 +733,8 @@ class Messages
         bool $enableCompression = true,
         ?array $images = null,
         array $options = [],
-        bool $filterLandlinesAndInactiveNumbers = false
+        bool $filterLandlinesAndInactiveNumbers = false,
+        ?int $maxQueueSeconds = null
     ): array {
         $this->client->require([
             'senderPhoneNumber' => $senderPhoneNumber,
@@ -756,6 +768,9 @@ class Messages
         $multipart[] = ['name' => 'enableCompression', 'contents' => $enableCompression ? 'true' : 'false'];
         if ($filterLandlinesAndInactiveNumbers) {
             $multipart[] = ['name' => 'filterLandlinesAndInactiveNumbers', 'contents' => 'true'];
+        }
+        if ($maxQueueSeconds !== null) {
+            $multipart[] = ['name' => 'maxQueueSeconds', 'contents' => (string) $maxQueueSeconds];
         }
 
         return $this->multipartClient->request('/message/groupMessage', array_merge([

@@ -24,7 +24,7 @@ function check($condition, string $message): void
 }
 
 $history = [];
-$stack = HandlerStack::create(new MockHandler(array_fill(0, 20, new Response(201, [], '{}'))));
+$stack = HandlerStack::create(new MockHandler(array_fill(0, 40, new Response(201, [], '{}'))));
 $stack->push(Middleware::history($history));
 
 $client = new HttpClient('https://example.invalid', 'test', false);
@@ -73,6 +73,20 @@ $client->request('/registration', ['method' => 'POST', 'body' => ['region' => 'G
 $json = end($history)['request'];
 check($json->getHeaderLine('Content-Type') === 'application/json', 'JSON calls still send application/json');
 check((string) $json->getBody() === '{"region":"GB"}', 'JSON calls still send the JSON body');
+
+// maxQueueSeconds goes on the wire only when set.
+$messages = new Messages($client, $multipartClient, false);
+$to = ['+15550000002'];
+foreach ([120, null] as $seconds) {
+    $messages->sendSMS('+15550000001', $to, 'hi', null, false, [], false, $seconds);
+    $body = json_decode((string) end($history)['request']->getBody(), true);
+    check(($body['maxQueueSeconds'] ?? null) === $seconds && array_key_exists('maxQueueSeconds', $body) === ($seconds !== null), 'sendSMS maxQueueSeconds');
+    foreach (['sendMMS', 'sendGroupMessage'] as $method) {
+        $messages->$method('+15550000001', $to, 'hi', null, null, false, true, null, [], false, $seconds);
+        $body = (string) end($history)['request']->getBody();
+        check(str_contains($body, 'name="maxQueueSeconds"') === ($seconds !== null), "$method maxQueueSeconds");
+    }
+}
 
 unlink($image);
 echo "Multipart PHP contract passed (" . count($cases) . " calls)\n";
