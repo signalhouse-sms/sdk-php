@@ -148,7 +148,8 @@ class Groups
      * Update a group with the specified data
      *
      * @param string $id The ID of the group
-     * @param array $groupData The data to update. Optional CNP fields: cspId (string|null), defaultCnpSubgroupId (string|null)
+     * @param array $groupData The data to update. Optional CNP fields: cspId (string|null), defaultCnpSubgroupId (string|null).
+     *   Staff only: enableAutoStartStopHelpResponse (bool); false stops the group's automatic STOP, START and HELP replies, and is refused unless the group has a signed Opt-Out Handling Attestation
      * @param array $options Additional request options
      * @return array The response from the server
      */

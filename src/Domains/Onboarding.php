@@ -67,6 +67,46 @@ class Onboarding
                 }
 
                 /**
+                 * Set the carrier connection (`infobip` or `sinch`) for a group's new numbers and campaigns. Staff-only.
+                 * Existing numbers and campaigns stay where they are.
+                 *
+                 * @param string $groupId The group ID whose default carrier connection to set
+                 * @param string $defaultDca The carrier connection: 'infobip' or 'sinch'
+                 * @param array $options Additional request options
+                 * @return array The response from the server (the updated onboarding record)
+                 * @throws \SignalHouse\SDK\Exceptions\ValidationException If groupId or defaultDca is missing
+                 */
+                public function setDefaultDca(string $groupId, string $defaultDca, array $options = []): array
+                {
+                    $this->client->require(['groupId' => $groupId, 'defaultDca' => $defaultDca]);
+                    $safeGroupId = rawurlencode($groupId);
+                    return $this->client->request("/group/onboarding/{$safeGroupId}/default-dca", array_merge([
+                        'method' => 'PUT',
+                        'body' => ['defaultDca' => $defaultDca],
+                    ], $options));
+                }
+
+                /**
+                 * Set or clear a group's account owner and customer success manager. Staff-only.
+                 *
+                 * @param string $groupId The group ID whose account team to set
+                 * @param array $accountTeam The assignments to change: accountOwnerUserId, crmUserId or both. Each is the ID of
+                 *   an active staff user, or null to clear it. A key left out keeps its value
+                 * @param array $options Additional request options
+                 * @return array The response from the server (the updated onboarding record)
+                 * @throws \SignalHouse\SDK\Exceptions\ValidationException If groupId or accountTeam is missing
+                 */
+                public function setAccountTeam(string $groupId, array $accountTeam, array $options = []): array
+                {
+                    $this->client->require(['groupId' => $groupId, 'accountTeam' => $accountTeam]);
+                    $safeGroupId = rawurlencode($groupId);
+                    return $this->client->request("/group/onboarding/{$safeGroupId}/account-team", array_merge([
+                        'method' => 'PUT',
+                        'body' => $accountTeam,
+                    ], $options));
+                }
+
+                /**
                  * Add an internal comment/note to a group's admin Pricing editor. Staff-only.
                  */
                 public function addPricingComment(string $groupId, string $comment, array $options = []): array
