@@ -77,4 +77,22 @@ $count = count($client->calls);
 check(throws(ValidationException::class, fn () => $insights->getMessageInsight(['groupId' => 'G0000001', 'id' => ''])), 'getMessageInsight requires id');
 check(count($client->calls) === $count, 'getMessageInsight sends nothing without id');
 
-echo "Insights PHP contracts passed (getInsightReport, getReplyInsights, getMessageInsight, validation)\n";
+$insights->getVoiceInsights([
+    'groupId' => 'G0000001',
+    'startDate' => '2026-12-08',
+    'endDate' => '2026-12-14',
+    'previousStartDate' => '2026-12-01',
+    'previousEndDate' => '2026-12-07',
+    'direction' => 'OUTBOUND',
+    'callSource' => 'AI_VOICE',
+    'subgroupId' => 'S0000001',
+    'number' => '+15555550100',
+    'carrier' => 'AT&T Wireless',
+], ['token' => 'session']);
+[$url, $options] = end($client->calls);
+check($url === '/insights/voice?groupId=G0000001&startDate=2026-12-08&endDate=2026-12-14&previousStartDate=2026-12-01'
+    . '&previousEndDate=2026-12-07&direction=OUTBOUND&callSource=AI_VOICE&subgroupId=S0000001'
+    . '&number=%2B15555550100&carrier=AT%26T+Wireless', 'getVoiceInsights url');
+check($options['method'] === 'GET' && $options['token'] === 'session', 'getVoiceInsights options');
+
+echo "Insights PHP contracts passed (getInsightReport, getReplyInsights, getMessageInsight, getVoiceInsights, validation)\n";

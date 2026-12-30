@@ -70,7 +70,8 @@ class Billing
     }
 
     /**
-     * Update the wallet settings for a specific group
+     * Update the wallet settings for a specific group. A payment method sent must already be
+     * attached to the group's billing customer (see addPaymentMethod), otherwise 400.
      *
      * @param string $groupId The ID of the group
      * @param array $walletData Wallet settings (autoRechargeEnabled, autoRechargeThreshold, autoRechargeToAmount, primaryPaymentMethodId, secondaryPaymentMethodId)
@@ -108,7 +109,8 @@ class Billing
      *
      * @param string $groupId The ID of the group
      * @param int $amount The amount in microdollars (e.g., $10 = 10000000)
-     * @param string|null $paymentMethodId Optional payment method ID
+     * @param string|null $paymentMethodId Optional payment method ID; must already be attached to the
+     *                                     group's billing customer (see addPaymentMethod), otherwise 400
      * @param array $options Additional request options
      * @return array The response from the server
      */

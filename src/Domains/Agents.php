@@ -1087,6 +1087,10 @@ class Agents
 
     /**
      * Update an agent tool. The scope is immutable; a supplied webhookUrl is SSRF-checked.
+     * Moving webhookUrl to a different origin (scheme, host or port) while the tool has stored
+     * credentials also requires webhookAuth in the same request, otherwise 400: send the
+     * credentials for the new endpoint, or null to remove the stored ones. Answers 409 if the
+     * tool's webhookUrl or webhookAuth changed while the request ran: read the tool and retry.
      *
      * Allowed roles: api, admin, developer.
      *

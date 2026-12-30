@@ -344,7 +344,8 @@ class Numbers
     }
 
     /**
-     * Submit a port-in request for one or more phone numbers from another provider
+     * Submit a port-in request for one or more phone numbers from another provider. Answers 400 if `subGroupId` is sent
+     * and is not a subgroup of the request's `groupId`.
      *
      * @param array $numberData The port-in request data including owner info, address, phone numbers, and signature
      * @param array $options Additional request options

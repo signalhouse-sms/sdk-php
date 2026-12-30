@@ -128,4 +128,39 @@ class Insights
             'method' => 'GET',
         ], $options));
     }
+
+    /**
+     * Get what needs attention on a group's calls in a period, against the period before it: alerts, worst first, and
+     * a short AI summary of them. status is ready, collecting while the period has fewer than minCalls calls, and
+     * disabled when voice insights are off for the group.
+     *
+     * Allowed roles: api, admin, developer, billing, user.
+     *
+     * @param array $params 'groupId', and 'startDate' and 'endDate' (ISO-8601 date or timestamp, inclusive), which are
+     *     required by the API. A timestamp is used as sent; a date names its whole UTC day. 'previousStartDate' and
+     *     'previousEndDate' (both or neither) are the period to compare with, before startDate; left out, it is the
+     *     same length of time just before. Filters: 'direction' (INBOUND or OUTBOUND), 'callSource' (a comma-separated
+     *     list like "AI_VOICE,WEBRTC"), 'subgroupId', 'number' (matches part of either side of the call) and 'carrier'.
+     * @param array $options Additional request options
+     * @return array The response from the server; data is the read (status, groupId, range, generatedAt, totalCalls,
+     *     minCalls, compared, summary, alerts)
+     */
+    public function getVoiceInsights(array $params = [], array $options = []): array
+    {
+        $queryString = $this->client->getQueryString([
+            'groupId' => $params['groupId'] ?? null,
+            'startDate' => $params['startDate'] ?? null,
+            'endDate' => $params['endDate'] ?? null,
+            'previousStartDate' => $params['previousStartDate'] ?? null,
+            'previousEndDate' => $params['previousEndDate'] ?? null,
+            'direction' => $params['direction'] ?? null,
+            'callSource' => $params['callSource'] ?? null,
+            'subgroupId' => $params['subgroupId'] ?? null,
+            'number' => $params['number'] ?? null,
+            'carrier' => $params['carrier'] ?? null,
+        ]);
+        return $this->client->request("/insights/voice{$queryString}", array_merge([
+            'method' => 'GET',
+        ], $options));
+    }
 }

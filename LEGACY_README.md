@@ -79,7 +79,7 @@ $wallet = $sdk->billing->getWallet('G12345678');
 | `$sdk->campaigns` | 10DLC campaign management |
 | `$sdk->compliance` | Compliance cases Signal House opens: read cases, answer their requirements, upload and download files |
 | `$sdk->groups` | Group management |
-| `$sdk->insights` | AI Insights reads (`/insights`): reports, what replies were about, and the AI read of one message (404 until AI Insights is enabled) |
+| `$sdk->insights` | AI Insights reads (`/insights`): reports, what replies were about, the AI read of one message, and what needs attention on calls (404 until AI Insights is enabled) |
 | `$sdk->landings` | Landing page management (with file uploads) |
 | `$sdk->templates` | Versioned message templates: drafts, publish, archive, validate, capabilities, media upload |
 | `$sdk->rcs->agents` | RCS agents: drafts linked to a brand and campaign, validate, submit, archive, logo/hero upload |
